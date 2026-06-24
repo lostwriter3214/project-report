@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Project Report Generator</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif:wght@600;700&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --navy: #0f1f5c;
+  --navy-mid: #1a3070;
+  --navy-light: #e8edf8;
+  --gold: #c8933a;
+  --gold-light: #fdf5e8;
+  --text: #1a1a2e;
+  --muted: #5a6480;
+  --border: #d0d7e8;
+  --bg: #f4f6fb;
+  --white: #ffffff;
+  --success: #1e6b3c;
+  --danger: #c0392b;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  min-height: 100vh;
+}
+
+/* ── HEADER ── */
+.app-header {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+  color: white;
+  box-shadow: 0 3px 12px rgba(15,31,92,0.4);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header-inner {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.header-badge {
+  width: 48px; height: 48px;
+  background: var(--gold);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+.header-text h1 {
+  font-family: 'Noto Serif', serif;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+.header-text p {
+  font-size: 12px;
+  opacity: 0.72;
+  margin-top: 2px;
+}
+
+/* ── LAYOUT ── */
+.container {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 28px 20px 80px;
+}
+
+/* ── CARDS ── */
+.card {
+  background: var(--white);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  margin-bottom: 20px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(15,31,92,0.06);
+}
+.card-head {
+  background: var(--navy);
+  color: white;
+  padding: 12px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+.card-head .step-badge {
+  background: var(--gold);
+  color: var(--navy);
+  font-size: 11px;
+  font-weight: 700;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.card-body { padding: 20px 22px; }
+
+/* ── GRIDS ── */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.g4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 14px; }
+.mt { margin-top: 14px; }
+
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.field label .req { color: var(--gold); margin-left: 2px; }
+
+input, select, textarea {
+  padding: 9px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 7px;
+  font-size: 13px;
+  color: var(--text);
+  background: #fafbfd;
+  font-family: 'Inter', sans-serif;
+  transition: border-color 0.18s, box-shadow 0.18s;
+  width: 100%;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--navy-mid);
+  box-shadow: 0 0 0 3px rgba(26,48,112,0.1);
+  background: var(--white);
+}
+input.readonly-calc {
+  background: #f0f3fb;
+  color: #555;
+  cursor: not-allowed;
+}
+textarea { resize: vertical; min-height: 70px; }
+select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235a6480' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+}
+
+/* ── MACHINERY TABLE ── */
+.mach-header {
+  display: grid;
+  grid-template-columns: 2.5fr 70px 1fr 40px;
+  gap: 8px;
+  padding: 0 0 6px;
+  border-bottom: 1.5px solid var(--border);
+  margin-bottom: 10px;
+}
+.mach-header span {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.mach-row {
+  display: grid;
+  grid-template-columns: 2.5fr 70px 1fr 40px;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.btn-remove {
+  background: #fff0f0;
+  border: 1.5px solid #f5c2c2;
+  color: var(--danger);
+  border-radius: 7px;
+  width: 36px; height: 36px;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.15s;
+  flex-shrink: 0;
+}
+.btn-remove:hover { background: #ffd5d5; }
+.btn-add {
+  background: var(--navy-light);
+  border: 1.5px solid #b3c0e0;
+  color: var(--navy);
+  border-radius: 7px;
+  padding: 8px 18px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 6px;
+  letter-spacing: 0.3px;
+  transition: background 0.15s;
+}
+.btn-add:hover { background: #d0d9f0; }
+
+/* ── COST SUMMARY BAR ── */
+.cost-summary {
+  background: var(--gold-light);
+  border: 1.5px solid #e8c87a;
+  border-radius: 9px;
+  padding: 12px 18px;
+  margin-top: 14px;
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.cost-summary .cs-item { display: flex; flex-direction: column; gap: 2px; }
+.cost-summary .cs-label { font-size: 10px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+.cost-summary .cs-val { font-size: 15px; font-weight: 700; color: var(--navy); }
+.cost-summary .cs-item.highlight .cs-val { color: var(--gold); }
+
+/* ── GENERATE BUTTON ── */
+.btn-generate {
+  width: 100%;
+  padding: 16px;
+  font-size: 15px;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  margin-top: 6px;
+  letter-spacing: 0.6px;
+  box-shadow: 0 4px 14px rgba(15,31,92,0.28);
+  transition: opacity 0.2s, transform 0.1s;
+}
+.btn-generate:hover { opacity: 0.92; transform: translateY(-1px); }
+.btn-generate:active { transform: translateY(0); }
+
+.btn-clear {
+  width: 100%;
+  padding: 11px;
+  font-size: 13px;
+  font-weight: 600;
+  background: white;
+  color: var(--danger);
+  border: 1.5px solid #f5c2c2;
+  border-radius: 10px;
+  cursor: pointer;
+  margin-top: 10px;
+  letter-spacing: 0.3px;
+  transition: background 0.15s;
+}
+.btn-clear:hover { background: #fff0f0; }
+
+/* ── PRINT BUTTON ── */
+.btn-print {
+  width: 100%;
+  padding: 13px;
+  font-size: 14px;
+  font-weight: 700;
+  background: var(--success);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  margin-top: 12px;
+  display: none;
+  letter-spacing: 0.4px;
+  box-shadow: 0 3px 10px rgba(30,107,60,0.25);
+  transition: opacity 0.2s;
+}
+.btn-print:hover { opacity: 0.9; }
+
+/* ── DIVIDER ── */
+.divider {
+  border: none;
+  border-top: 2px dashed var(--border);
+  margin: 24px 0;
+}
+
+/* ── VALIDATION ERROR ── */
+.error-box {
+  background: #fff0f0;
+  border: 1.5px solid #f5c2c2;
+  color: var(--danger);
+  border-radius: 9px;
+  padding: 12px 18px;
+  margin-top: 14px;
+  font-size: 13px;
+  font-weight: 500;
+  display: none;
+}
+
+/* ══════════════════════════════════════
+   REPORT STYLES
+══════════════════════════════════════ */
+#report-area { display: none; margin-top: 24px; }
+
+#report-box {
+  background: white;
+  border: 1px solid #bbb;
+  padding: 36px 40px;
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 12px;
+  color: #000;
+  line-height: 1.65;
+}
+
+.rpt-masthead {
+  text-align: center;
+  border: 3px double #0f1f5c;
+  padding: 14px 12px 12px;
+  margin-bottom: 20px;
+  background: linear-gradient(to bottom, #e8edf8 0%, #f4f6fb 100%);
+}
+.rpt-masthead h1 {
+  font-size: 21px;
+  font-weight: 800;
+  color: #0f1f5c;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  font-family: 'Times New Roman', serif;
+}
+.rpt-masthead .rpt-biz {
+  font-size: 15px;
+  font-weight: 700;
+  color: #c8933a;
+  margin-top: 5px;
+  letter-spacing: 1px;
+}
+.rpt-masthead .rpt-subtitle {
+  font-size: 12.5px;
+  color: #333;
+  margin-top: 3px;
+  font-style: italic;
+}
+.rpt-masthead .rpt-meta {
+  font-size: 11px;
+  color: #555;
+  margin-top: 8px;
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+.rpt-masthead .rpt-meta span strong { color: #0f1f5c; }
+
+.rpt-sec {
+  background: #0f1f5c;
+  color: white;
+  padding: 6px 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  margin: 18px 0 0;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  font-family: Arial, sans-serif;
+}
+
+.rpt-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0;
+  margin-bottom: 6px;
+}
+.rpt-table th, .rpt-table td {
+  border: 1px solid #888;
+  padding: 5px 9px;
+  font-size: 11.5px;
+}
+.rpt-table th {
+  background: #dde3f0;
+  font-weight: 700;
+  text-align: left;
+  font-family: Arial, sans-serif;
+}
+.rpt-table td.num { text-align: right; font-family: 'Courier New', monospace; }
+.rpt-table td.ctr { text-align: center; }
+.rpt-table td.bold { font-weight: 700; }
+.rpt-table tr.subtotal td { font-weight: 700; background: #f0f3fa; }
+.rpt-table tr.grand-total td { font-weight: 700; background: #d8dfef; font-size: 12px; }
+.rpt-table tr:nth-child(even) td { background: #f9fafc; }
+.rpt-table tr.subtotal td, .rpt-table tr.grand-total td { background: inherit; }
+
+.rpt-para {
+  font-size: 12px;
+  margin: 10px 0 6px;
+  text-align: justify;
+  line-height: 1.7;
+}
+
+.sig-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  margin-top: 40px;
+  padding-top: 10px;
+}
+.sig-cell { text-align: center; }
+.sig-cell .sig-line {
+  border-top: 1.5px solid #333;
+  padding-top: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: Arial, sans-serif;
+}
+.sig-cell .sig-sub {
+  font-size: 10.5px;
+  color: #444;
+  margin-top: 2px;
+}
+
+.rpt-footer {
+  text-align: center;
+  font-size: 10px;
+  color: #666;
+  border-top: 1px solid #ccc;
+  margin-top: 22px;
+  padding-top: 8px;
+  font-style: italic;
+}
+
+.rpt-note {
+  background: #fffbe6;
+  border-left: 3px solid #c8933a;
+  padding: 7px 12px;
+  font-size: 11px;
+  margin: 10px 0 4px;
+  color: #5a4000;
+  font-style: italic;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 640px) {
+  .g2, .g3, .g4 { grid-template-columns: 1fr; }
+  .mach-row, .mach-header { grid-template-columns: 1fr 55px 90px 36px; }
+  #report-box { padding: 16px 12px; }
+  .sig-grid { grid-template-columns: 1fr; gap: 20px; }
+  .cost-summary { flex-direction: column; gap: 12px; }
+}
+
+/* ── PRINT ── */
+@media print {
+  body { background: white; font-size: 11px; }
+  .app-header, .container > .card, .btn-generate,
+  .btn-clear, .btn-print, hr.divider, .error-box { display: none !important; }
+  #report-area { display: block !important; margin: 0; }
+  #report-box { border: none; padding: 8px; box-shadow: none; }
+  .rpt-table th, .rpt-table td { font-size: 10.5px; padding: 3px 6px; }
+  .rpt-masthead h1 { font-size: 18px; }
+  .rpt-sec { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .rpt-table th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sig-grid { grid-template-columns: 1fr 1fr !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="header-inner">
+    <div class="header-badge">📋</div>
+    <div class="header-text">
+      <h1>Project Report Generator</h1>
+      <p>CM Yuva Udyami Yojana &nbsp;·&nbsp; PMEGP &nbsp;·&nbsp; Bank Term Loan Schemes</p>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- 1. APPLICANT DETAILS -->
+  <div class="card">
+    <div class="card-head">
+      <span class="step-badge">1</span>
+      Applicant Details
+    </div>
+    <div class="card-body">
+      <div class="g2">
+        <div class="field"><label>Applicant Name <span class="req">*</span></label><input id="name" placeholder="e.g. MANOJ KUMAR"/></div>
+        <div class="field"><label>Father's / Spouse's Name <span class="req">*</span></label><input id="father" placeholder="e.g. RAJENDRA PRASAD"/></div>
+      </div>
+      <div class="field mt"><label>Address of Unit <span class="req">*</span></label>
+        <textarea id="address" rows="2" placeholder="Village, Post, District, State, PIN&#10;e.g. VILL PINDARI POST PINDARI, SONEBHADRA, UP 231223"></textarea>
+      </div>
+      <div class="g3 mt">
+        <div class="field"><label>Block / Taluk</label><input id="taluk" placeholder="Optional"/></div>
+        <div class="field"><label>District <span class="req">*</span></label><input id="district" placeholder="e.g. SONEBHADRA"/></div>
+        <div class="field"><label>State <span class="req">*</span></label><input id="state" placeholder="e.g. UTTAR PRADESH"/></div>
+      </div>
+      <div class="g3 mt">
+        <div class="field"><label>PIN Code</label><input id="pin" placeholder="e.g. 231223"/></div>
+        <div class="field"><label>Mobile / Contact <span class="req">*</span></label><input id="contact" placeholder="e.g. 9794738347"/></div>
+        <div class="field"><label>Email ID</label><input id="email" placeholder="Optional"/></div>
+      </div>
+      <div class="g3 mt">
+        <div class="field"><label>Aadhaar Number <span class="req">*</span></label><input id="aadhar" placeholder="e.g. 7753 3771 3601"/></div>
+        <div class="field"><label>PAN Number</label><input id="pan" placeholder="e.g. DPYPK1727J"/></div>
+        <div class="field"><label>UDYAM Registration No.</label><input id="udyam" placeholder="Optional"/></div>
+      </div>
+      <div class="g2 mt">
+        <div class="field"><label>Caste Category</label>
+          <select id="category">
+            <option>General</option><option>OBC</option><option>SC</option>
+            <option>ST</option><option>Minority</option><option>EWS</option>
+          </select>
+        </div>
+        <div class="field"><label>Gender</label>
+          <select id="gender">
+            <option>Male</option><option>Female</option><option>Transgender</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. BUSINESS DETAILS -->
+  <div class="card">
+    <div class="card-head"><span class="step-badge">2</span> Business / Project Details</div>
+    <div class="card-body">
+      <div class="g2">
+        <div class="field"><label>Name of Project / Business Activity <span class="req">*</span></label><input id="biz" placeholder="e.g. CSC Center / Digital Services"/></div>
+        <div class="field"><label>Proprietary / Firm Name <span class="req">*</span></label><input id="firm" placeholder="e.g. M/s Rajiv Traders"/></div>
+      </div>
+      <div class="g3 mt">
+        <div class="field"><label>Constitution / Legal Status</label>
+          <select id="constitution">
+            <option>Individual / Proprietorship</option>
+            <option>Partnership Firm</option>
+            <option>Private Limited Company</option>
+            <option>LLP</option>
+          </select>
+        </div>
+        <div class="field"><label>Date of Report <span class="req">*</span></label><input id="repdate" type="date"/></div>
+        <div class="field"><label>Business Location Type</label>
+          <select id="loctype">
+            <option>Rural</option><option>Semi-Urban</option><option>Urban</option>
+          </select>
+        </div>
+      </div>
+      <div class="g2 mt">
+        <div class="field"><label>Bank Name <span class="req">*</span></label><input id="bank" placeholder="e.g. UP Gramin Bank / SBI"/></div>
+        <div class="field"><label>Branch Name</label><input id="branch" placeholder="e.g. Babhani Branch"/></div>
+      </div>
+      <div class="g2 mt">
+        <div class="field"><label>Scheme Applied For <span class="req">*</span></label><input id="scheme" placeholder="e.g. CM Yuva Udyami Yojana"/></div>
+        <div class="field"><label>Industry / Sector</label><input id="sector" placeholder="e.g. Services / Manufacturing / Trade"/></div>
+      </div>
+      <div class="field mt">
+        <label>Brief Description of Business Activity</label>
+        <textarea id="bizdes" rows="2" placeholder="e.g. Providing digital services like Aadhaar printing, PAN card, bill payment, insurance premium collection through CSC center..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. FINANCIAL DETAILS -->
+  <div class="card">
+    <div class="card-head"><span class="step-badge">3</span> Financial Details (₹)</div>
+    <div class="card-body">
+      <div class="g3">
+        <div class="field"><label>Total Project Cost (₹) <span class="req">*</span></label><input id="total" type="number" placeholder="500000" oninput="updateSummary()"/></div>
+        <div class="field"><label>Term Loan Amount (₹) <span class="req">*</span></label><input id="termloan" type="number" placeholder="350000" oninput="updateSummary()"/></div>
+        <div class="field"><label>Working Capital Loan (₹)</label><input id="wcloan" type="number" placeholder="100000" oninput="updateSummary()"/></div>
+      </div>
+      <div class="g3 mt">
+        <div class="field"><label>Own Contribution / Margin (₹) <span class="req">*</span></label><input id="own" type="number" placeholder="50000" oninput="updateSummary()"/></div>
+        <div class="field"><label>Subsidy Amount (₹)</label><input id="subsidy" type="number" placeholder="0" oninput="updateSummary()"/></div>
+        <div class="field"><label>Interest Rate (% p.a.)</label><input id="interest" type="number" placeholder="7" step="0.1"/></div>
+      </div>
+      <div class="g4 mt">
+        <div class="field"><label>Repayment Period (Years)</label><input id="payback" type="number" placeholder="5"/></div>
+        <div class="field"><label>Moratorium Period (Months)</label><input id="moratorium" type="number" placeholder="6"/></div>
+        <div class="field"><label>No. of Employees</label><input id="emp" type="number" placeholder="2"/></div>
+        <div class="field"><label>Annual Wages / Salaries (₹)</label><input id="wages" type="number" placeholder="144000"/></div>
+      </div>
+
+      <!-- Cost Summary Bar -->
+      <div class="cost-summary" id="cost-summary">
+        <div class="cs-item"><span class="cs-label">Total Project Cost</span><span class="cs-val" id="cs-total">₹0</span></div>
+        <div class="cs-item"><span class="cs-label">Term Loan</span><span class="cs-val" id="cs-loan">₹0</span></div>
+        <div class="cs-item"><span class="cs-label">Own Contribution</span><span class="cs-val" id="cs-own">₹0</span></div>
+        <div class="cs-item"><span class="cs-label">Subsidy</span><span class="cs-val" id="cs-sub">₹0</span></div>
+        <div class="cs-item highlight"><span class="cs-label">Balance Check</span><span class="cs-val" id="cs-balance">—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. CAPITAL EXPENDITURE -->
+  <div class="card">
+    <div class="card-head"><span class="step-badge">4</span> Capital Expenditure Breakdown (₹)</div>
+    <div class="card-body">
+      <div class="g4">
+        <div class="field"><label>Machinery &amp; Equipment (₹)</label><input id="machcost" type="number" class="readonly-calc" readonly placeholder="Auto from list below"/></div>
+        <div class="field"><label>Furniture &amp; Fixtures (₹)</label><input id="furn" type="number" placeholder="20000"/></div>
+        <div class="field"><label>Preliminary / Pre-Op. Cost (₹)</label><input id="prelim" type="number" placeholder="30000"/></div>
+        <div class="field"><label>Contingency / Misc. (₹)</label><input id="contingency" type="number" placeholder="20000"/></div>
+      </div>
+      <div class="g3 mt">
+        <div class="field"><label>Working Capital Required (₹)</label><input id="wcreq" type="number" placeholder="100000"/></div>
+        <div class="field"><label>Power &amp; Fuel (₹/year)</label><input id="power" type="number" placeholder="7000"/></div>
+        <div class="field"><label>Repair &amp; Maintenance (₹/year)</label><input id="repair" type="number" placeholder="8500"/></div>
+      </div>
+      <div class="g3 mt">
+        <div class="field"><label>Advertisement &amp; Marketing (₹/year)</label><input id="advert" type="number" placeholder="6000"/></div>
+        <div class="field"><label>Stationery &amp; Printing (₹/year)</label><input id="stationary" type="number" placeholder="3000"/></div>
+        <div class="field"><label>Miscellaneous Expenses (₹/year)</label><input id="misc" type="number" placeholder="7500"/></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. PROJECTED SALES -->
+  <div class="card">
+    <div class="card-head"><span class="step-badge">5</span> Projected Revenue (₹/year)</div>
+    <div class="card-body">
+      <div class="g3">
+        <div class="field"><label>Year 1 Sales (₹) <span class="req">*</span></label><input id="sales1" type="number" placeholder="600000"/></div>
+        <div class="field"><label>Year 2 Sales (₹)</label><input id="sales2" type="number" placeholder="750000"/></div>
+        <div class="field"><label>Year 3 Sales (₹)</label><input id="sales3" type="number" placeholder="900000"/></div>
+      </div>
+      <div class="g2 mt">
+        <div class="field"><label>Year 4 Sales (₹)</label><input id="sales4" type="number" placeholder="1000000"/></div>
+        <div class="field"><label>Year 5 Sales (₹)</label><input id="sales5" type="number" placeholder="1100000"/></div>
+      </div>
+      <div class="g3 mt">
+        <div class="field"><label>Cost of Goods / Raw Material % of Sales</label><input id="cogspct" type="number" placeholder="40" step="1" min="0" max="99"/></div>
+        <div class="field"><label>Depreciation Rate (% on Fixed Assets)</label><input id="deprate" type="number" placeholder="10" step="1" min="0" max="100"/></div>
+        <div class="field"><label>Tax Rate / IT Provision (%)</label><input id="taxrate" type="number" placeholder="0" step="1" min="0" max="100"/></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. MACHINERY LIST -->
+  <div class="card">
+    <div class="card-head"><span class="step-badge">6</span> Machinery / Equipment List</div>
+    <div class="card-body">
+      <div class="mach-header">
+        <span>Item / Description</span>
+        <span>Qty</span>
+        <span>Rate (₹)</span>
+        <span></span>
+      </div>
+      <div id="mach-rows">
+        <div class="mach-row">
+          <input class="mname" placeholder="e.g. Canon Printer 4525"/>
+          <input class="mqty" type="number" value="1" min="1"/>
+          <input class="mrate" type="number" placeholder="85000"/>
+          <button class="btn-remove" onclick="removeRow(this)" title="Remove">✕</button>
+        </div>
+        <div class="mach-row">
+          <input class="mname" placeholder="e.g. HP Laptop i7"/>
+          <input class="mqty" type="number" value="1" min="1"/>
+          <input class="mrate" type="number" placeholder="77000"/>
+          <button class="btn-remove" onclick="removeRow(this)" title="Remove">✕</button>
+        </div>
+      </div>
+      <button class="btn-add" onclick="addMachRow()">+ Add Item</button>
+    </div>
+  </div>
+
+  <!-- ERROR BOX -->
+  <div class="error-box" id="error-box"></div>
+
+  <button class="btn-generate" onclick="generateReport()">📄 &nbsp;Generate Project Report</button>
+  <button class="btn-clear" onclick="clearAll()">🗑️ &nbsp;Clear All Fields</button>
+
+  <hr class="divider"/>
+
+  <!-- REPORT OUTPUT -->
+  <div id="report-area">
+    <div id="report-box"></div>
+    <button class="btn-print" id="printbtn" onclick="window.print()">🖨️ &nbsp;Print / Save as PDF</button>
+  </div>
+
+</div>
+
+<script>
+// ─── HELPERS ────────────────────────────────────────────────
+function v(id) { return (document.getElementById(id)||{}).value || ''; }
+function n(id) { return parseFloat(v(id)) || 0; }
+function fmt(num) {
+  if (!num && num !== 0) return '—';
+  return '₹' + Math.round(num).toLocaleString('en-IN');
+}
+function fmtN(num) { return Math.round(num).toLocaleString('en-IN'); }
+function pct(val, of) { return of ? ((val / of) * 100).toFixed(1) + '%' : '—'; }
+function dateStr(str) {
+  if (!str) return '—';
+  var d = new Date(str);
+  return d.toLocaleDateString('en-IN', { day:'2-digit', month:'long', year:'numeric' });
+}
+
+// ─── SET TODAY ───────────────────────────────────────────────
+(function(){
+  var t = new Date();
+  document.getElementById('repdate').value =
+    t.getFullYear() + '-' + String(t.getMonth()+1).padStart(2,'0') + '-' + String(t.getDate()).padStart(2,'0');
+})();
+
+// ─── MACHINERY ROWS ─────────────────────────────────────────
+function addMachRow() {
+  var container = document.getElementById('mach-rows');
+  var row = document.createElement('div');
+  row.className = 'mach-row';
+  row.innerHTML =
+    '<input class="mname" placeholder="Item description"/>' +
+    '<input class="mqty" type="number" value="1" min="1"/>' +
+    '<input class="mrate" type="number" placeholder="0"/>' +
+    '<button class="btn-remove" onclick="removeRow(this)" title="Remove">✕</button>';
+  container.appendChild(row);
+  row.querySelector('.mrate').addEventListener('input', updateMachTotal);
+  row.querySelector('.mqty').addEventListener('input', updateMachTotal);
+}
+
+function removeRow(btn) {
+  var rows = document.querySelectorAll('.mach-row');
+  if (rows.length <= 1) { alert('Kam se kam ek item rakhna zaroori hai.'); return; }
+  btn.closest('.mach-row').remove();
+  updateMachTotal();
+}
+
+function updateMachTotal() {
+  var total = 0;
+  document.querySelectorAll('.mach-row').forEach(function(row) {
+    var qty  = parseFloat(row.querySelector('.mqty').value) || 1;
+    var rate = parseFloat(row.querySelector('.mrate').value) || 0;
+    total += qty * rate;
+  });
+  document.getElementById('machcost').value = total || '';
+  updateSummary();
+}
+
+// Attach listeners to default rows
+document.querySelectorAll('.mrate, .mqty').forEach(function(el) {
+  el.addEventListener('input', updateMachTotal);
+});
+
+// ─── COST SUMMARY BAR ────────────────────────────────────────
+function updateSummary() {
+  var total   = n('total');
+  var loan    = n('termloan') + n('wcloan');
+  var own     = n('own');
+  var sub     = n('subsidy');
+  var balance = total - loan - own - sub;
+
+  document.getElementById('cs-total').textContent   = fmt(total);
+  document.getElementById('cs-loan').textContent    = fmt(loan);
+  document.getElementById('cs-own').textContent     = fmt(own);
+  document.getElementById('cs-sub').textContent     = fmt(sub);
+
+  var balEl = document.getElementById('cs-balance');
+  if (total === 0) { balEl.textContent = '—'; balEl.style.color = 'var(--gold)'; }
+  else if (Math.abs(balance) < 1) { balEl.textContent = '✓ Balanced'; balEl.style.color = 'var(--success)'; }
+  else if (balance > 0) { balEl.textContent = 'Short ' + fmt(balance); balEl.style.color = '#c0392b'; }
+  else { balEl.textContent = 'Excess ' + fmt(-balance); balEl.style.color = 'var(--navy)'; }
+}
+
+// ─── VALIDATION ──────────────────────────────────────────────
+function validate() {
+  var errors = [];
+  if (!v('name').trim())    errors.push('Applicant Name required');
+  if (!v('father').trim())  errors.push("Father's / Spouse's Name required");
+  if (!v('address').trim()) errors.push('Address required');
+  if (!v('district').trim())errors.push('District required');
+  if (!v('state').trim())   errors.push('State required');
+  if (!v('contact').trim()) errors.push('Mobile / Contact required');
+  if (!v('aadhar').trim())  errors.push('Aadhaar Number required');
+  if (!v('biz').trim())     errors.push('Business Activity required');
+  if (!v('firm').trim())    errors.push('Firm / Proprietor Name required');
+  if (!v('bank').trim())    errors.push('Bank Name required');
+  if (!v('scheme').trim())  errors.push('Scheme Name required');
+  if (!n('total'))          errors.push('Total Project Cost required');
+  if (!n('termloan'))       errors.push('Term Loan Amount required');
+  if (!n('own'))            errors.push('Own Contribution / Margin required');
+  if (!n('sales1'))         errors.push('Year 1 Projected Sales required');
+  var errBox = document.getElementById('error-box');
+  if (errors.length) {
+    errBox.style.display = 'block';
+    errBox.innerHTML = '<strong>Please fix the following:</strong><br>• ' + errors.join('<br>• ');
+    errBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return false;
+  }
+  errBox.style.display = 'none';
+  return true;
+}
+
+// ─── CLEAR ALL ───────────────────────────────────────────────
+function clearAll() {
+  if (!confirm('Sabhi fields clear kar dein?')) return;
+  document.querySelectorAll('input:not([readonly]), select, textarea').forEach(function(el) {
+    if (el.type === 'date') {
+      var t = new Date();
+      el.value = t.getFullYear() + '-' + String(t.getMonth()+1).padStart(2,'0') + '-' + String(t.getDate()).padStart(2,'0');
+    } else { el.value = ''; }
+  });
+  document.getElementById('report-area').style.display = 'none';
+  document.getElementById('printbtn').style.display = 'none';
+  document.getElementById('error-box').style.display = 'none';
+  document.getElementById('machcost').value = '';
+  updateSummary();
+}
+
+// ─── EMI / REPAYMENT CALCULATION ─────────────────────────────
+function calcEMI(principal, annualRate, years, moratoriumMonths) {
+  if (!principal || !years) return { emi: 0, totalInterest: 0, schedule: [] };
+  var r = annualRate / 100 / 12;
+  var n = years * 12;
+  var emi = r ? principal * r * Math.pow(1+r,n) / (Math.pow(1+r,n)-1) : principal / n;
+  var totalInterest = emi * n - principal;
+  var schedule = [];
+  var bal = principal;
+  var moroInterest = 0;
+  for (var m = 0; m < moratoriumMonths; m++) {
+    moroInterest += bal * r;
+  }
+  for (var yr = 1; yr <= years; yr++) {
+    var yPrincipal = 0, yInterest = 0;
+    for (var mo = 0; mo < 12; mo++) {
+      if (bal <= 0) break;
+      var intPart  = bal * r;
+      var prinPart = emi - intPart;
+      if (bal < prinPart) prinPart = bal;
+      yInterest  += intPart;
+      yPrincipal += prinPart;
+      bal -= prinPart;
+    }
+    schedule.push({ year: yr, principal: yPrincipal, interest: yInterest, total: yPrincipal + yInterest, closing: Math.max(0, bal) });
+  }
+  return { emi: emi, totalInterest: totalInterest + moroInterest, schedule: schedule };
+}
+
+// ─── DEPRECIATION ────────────────────────────────────────────
+function calcDepreciation(fixedAsset, rate, years) {
+  var rows = [];
+  var wdv = fixedAsset;
+  for (var y = 1; y <= years; y++) {
+    var dep = wdv * (rate/100);
+    var closing = wdv - dep;
+    rows.push({ year: y, opening: wdv, dep: dep, closing: closing });
+    wdv = closing;
+  }
+  return rows;
+}
+
+// ─── P&L STATEMENT ───────────────────────────────────────────
+function calcPL(salesArr, cogsRate, wages, power, repair, advert, stat, misc, depRows, repaySchedule) {
+  var years = salesArr.length;
+  var rows = [];
+  for (var i = 0; i < years; i++) {
+    var sales   = salesArr[i];
+    var cogs    = sales * (cogsRate / 100);
+    var gp      = sales - cogs;
+    var dep     = depRows[i] ? depRows[i].dep : 0;
+    var int_    = repaySchedule[i] ? repaySchedule[i].interest : 0;
+    var totalEx = wages + power + repair + advert + stat + misc + dep + int_;
+    var netProfit = gp - totalEx;
+    rows.push({ sales, cogs, gp, wages, power, repair, advert, stat, misc, dep, int_, totalEx, netProfit });
+  }
+  return rows;
+}
+
+// ─── GENERATE REPORT ─────────────────────────────────────────
+function generateReport() {
+  if (!validate()) return;
+  updateMachTotal();
+
+  var applicantName = v('name').toUpperCase();
+  var fatherName    = v('father').toUpperCase();
+  var address       = v('address');
+  var district      = v('district').toUpperCase();
+  var state         = v('state').toUpperCase();
+  var pin           = v('pin');
+  var contact       = v('contact');
+  var email         = v('email');
+  var aadhar        = v('aadhar');
+  var pan           = v('pan') || 'N/A';
+  var udyam         = v('udyam') || 'N/A';
+  var category      = v('category');
+  var gender        = v('gender');
+  var taluk         = v('taluk');
+
+  var bizActivity   = v('biz');
+  var firmName      = v('firm').toUpperCase();
+  var constitution  = v('constitution');
+  var repdate       = v('repdate');
+  var loctype       = v('loctype');
+  var bankName      = v('bank').toUpperCase();
+  var branchName    = v('branch').toUpperCase() || 'N/A';
+  var scheme        = v('scheme').toUpperCase();
+  var sector        = v('sector') || 'Services';
+  var bizdes        = v('bizdes') || '';
+
+  var total         = n('total');
+  var termloan      = n('termloan');
+  var wcloan        = n('wcloan');
+  var own           = n('own');
+  var subsidy       = n('subsidy');
+  var interestRate  = n('interest') || 7;
+  var payback       = n('payback') || 5;
+  var moratorium    = n('moratorium') || 6;
+  var emp           = n('emp') || 1;
+  var wages         = n('wages');
+
+  var machcost      = n('machcost');
+  var furn          = n('furn');
+  var prelim        = n('prelim');
+  var contingency   = n('contingency');
+  var wcreq         = n('wcreq');
+  var power         = n('power');
+  var repair        = n('repair');
+  var advert        = n('advert');
+  var stationary    = n('stationary');
+  var misc          = n('misc');
+
+  var salesArr      = [n('sales1'), n('sales2')||0, n('sales3')||0, n('sales4')||0, n('sales5')||0].slice(0, payback || 5);
+  for (var i = 1; i < salesArr.length; i++) {
+    if (!salesArr[i] && salesArr[i-1]) salesArr[i] = Math.round(salesArr[i-1] * 1.15);
+  }
+
+  var cogsRate      = n('cogspct') || 40;
+  var depRate       = n('deprate') || 10;
+  var taxRate       = n('taxrate') || 0;
+
+  var fixedAsset    = machcost + furn;
+  var depRows       = calcDepreciation(fixedAsset, depRate, payback || 5);
+  var repay         = calcEMI(termloan + wcloan, interestRate, payback, moratorium);
+  var plRows        = calcPL(salesArr, cogsRate, wages, power, repair, advert, stationary, misc, depRows, repay.schedule);
+
+  var machItems = [];
+  document.querySelectorAll('.mach-row').forEach(function(row) {
+    var name = row.querySelector('.mname').value.trim();
+    var qty  = parseFloat(row.querySelector('.mqty').value) || 1;
+    var rate = parseFloat(row.querySelector('.mrate').value) || 0;
+    if (name || rate) machItems.push({ name: name || 'Item', qty, rate, total: qty * rate });
+  });
+
+  var H = '';
+
+  // MASTHEAD
+  H += '<div class="rpt-masthead">';
+  H += '<h1>Project Report</h1>';
+  H += '<div class="rpt-biz">' + firmName + '</div>';
+  H += '<div class="rpt-subtitle">Under &ndash; ' + scheme + '</div>';
+  H += '<div class="rpt-meta">';
+  H += '<span><strong>Date:</strong> ' + dateStr(repdate) + '</span>';
+  H += '<span><strong>Bank:</strong> ' + bankName + ' &mdash; ' + branchName + '</span>';
+  H += '<span><strong>Sector:</strong> ' + sector + '</span>';
+  H += '<span><strong>Location:</strong> ' + loctype + '</span>';
+  H += '</div>';
+  H += '</div>';
+
+  // SECTION 1: APPLICANT PROFILE
+  H += '<div class="rpt-sec">1. Applicant Profile</div>';
+  H += '<table class="rpt-table"><tbody>';
+  H += row2('Name of Applicant', applicantName, "Father's / Spouse's Name", fatherName);
+  H += row2('Gender', gender, 'Caste Category', category);
+  H += row2('Address of Unit', address, 'District / State', district + ', ' + state + (pin ? ' &ndash; ' + pin : ''));
+  H += row2('Mobile / Contact', contact, 'Email ID', email || 'N/A');
+  H += row2('Aadhaar Number', aadhar, 'PAN Number', pan);
+  H += row2('UDYAM Reg. No.', udyam, 'Block / Taluk', taluk || 'N/A');
+  H += '</tbody></table>';
+
+  // SECTION 2: BUSINESS PROFILE
+  H += '<div class="rpt-sec">2. Business / Project Profile</div>';
+  H += '<table class="rpt-table"><tbody>';
+  H += row2('Name of Project / Activity', bizActivity, 'Firm / Proprietor Name', firmName);
+  H += row2('Legal Constitution', constitution, 'Business Location', loctype);
+  H += row2('Industry / Sector', sector, 'Scheme Applied For', scheme);
+  H += row2('No. of Employees', emp, 'Annual Wages &amp; Salaries', fmt(wages));
+  H += '</tbody></table>';
+  if (bizdes) {
+    H += '<div class="rpt-para"><strong>Description: </strong>' + bizdes + '</div>';
+  }
+
+  // SECTION 3: MEANS OF FINANCE
+  H += '<div class="rpt-sec">3. Means of Finance (₹)</div>';
+  H += '<table class="rpt-table">';
+  H += '<thead><tr><th>S.No.</th><th>Source of Finance</th><th class="num">Amount (₹)</th><th class="num">% of Total</th></tr></thead><tbody>';
+  H += '<tr><td class="ctr">1</td><td>Own Contribution / Margin Money</td><td class="num">' + fmtN(own) + '</td><td class="num">' + pct(own, total) + '</td></tr>';
+  if (subsidy) H += '<tr><td class="ctr">2</td><td>Government Subsidy / Grant</td><td class="num">' + fmtN(subsidy) + '</td><td class="num">' + pct(subsidy, total) + '</td></tr>';
+  H += '<tr><td class="ctr">' + (subsidy?3:2) + '</td><td>Bank Term Loan</td><td class="num">' + fmtN(termloan) + '</td><td class="num">' + pct(termloan, total) + '</td></tr>';
+  if (wcloan) H += '<tr><td class="ctr">' + (subsidy?4:3) + '</td><td>Working Capital Loan (Bank)</td><td class="num">' + fmtN(wcloan) + '</td><td class="num">' + pct(wcloan, total) + '</td></tr>';
+  H += '<tr class="grand-total"><td colspan="2" class="bold">Total Project Cost</td><td class="num">' + fmtN(total) + '</td><td class="num">100.0%</td></tr>';
+  H += '</tbody></table>';
+  H += '<div class="rpt-note">Rate of Interest: ' + interestRate + '% p.a. | Repayment Period: ' + payback + ' Years | Moratorium: ' + moratorium + ' Months</div>';
+
+  // SECTION 4: CAPITAL EXPENDITURE
+  H += '<div class="rpt-sec">4. Capital Expenditure &amp; Cost of Project (₹)</div>';
+  H += '<table class="rpt-table">';
+  H += '<thead><tr><th>S.No.</th><th>Particulars</th><th class="num">Amount (₹)</th></tr></thead><tbody>';
+  var capSno = 1;
+  if (machcost) H += '<tr><td class="ctr">' + capSno++ + '</td><td>Machinery &amp; Equipment (as per list)</td><td class="num">' + fmtN(machcost) + '</td></tr>';
+  if (furn) H += '<tr><td class="ctr">' + capSno++ + '</td><td>Furniture, Fixtures &amp; Interior</td><td class="num">' + fmtN(furn) + '</td></tr>';
+  if (prelim) H += '<tr><td class="ctr">' + capSno++ + '</td><td>Preliminary &amp; Pre-Operative Expenses</td><td class="num">' + fmtN(prelim) + '</td></tr>';
+  if (contingency) H += '<tr><td class="ctr">' + capSno++ + '</td><td>Contingency &amp; Miscellaneous</td><td class="num">' + fmtN(contingency) + '</td></tr>';
+  if (wcreq) H += '<tr><td class="ctr">' + capSno++ + '</td><td>Working Capital Requirement</td><td class="num">' + fmtN(wcreq) + '</td></tr>';
+  H += '<tr class="grand-total"><td colspan="2" class="bold">Total Capital Expenditure</td><td class="num">' + fmtN(machcost+furn+prelim+contingency+wcreq) + '</td></tr>';
+  H += '</tbody></table>';
+
+  // SECTION 5: MACHINERY LIST
+  if (machItems.length) {
+    H += '<div class="rpt-sec">5. Machinery &amp; Equipment List (₹)</div>';
+    H += '<table class="rpt-table">';
+    H += '<thead><tr><th>S.No.</th><th>Item / Description</th><th class="ctr">Qty</th><th class="num">Unit Rate (₹)</th><th class="num">Total Amount (₹)</th></tr></thead><tbody>';
+    var machSno = 1, machTotal = 0;
+    machItems.forEach(function(it) {
+      H += '<tr><td class="ctr">' + machSno++ + '</td><td>' + it.name + '</td><td class="ctr">' + it.qty + '</td><td class="num">' + fmtN(it.rate) + '</td><td class="num">' + fmtN(it.total) + '</td></tr>';
+      machTotal += it.total;
+    });
+    H += '<tr class="grand-total"><td colspan="4" class="bold">Total Machinery Cost</td><td class="num">' + fmtN(machTotal) + '</td></tr>';
+    H += '</tbody></table>';
+  }
+
+  // SECTION 6: DEPRECIATION
+  H += '<div class="rpt-sec">6. Depreciation Schedule &ndash; WDV Method (' + depRate + '% p.a.)</div>';
+  H += '<table class="rpt-table">';
+  H += '<thead><tr><th>Year</th><th class="num">Opening WDV (₹)</th><th class="num">Depreciation (₹)</th><th class="num">Closing WDV (₹)</th></tr></thead><tbody>';
+  depRows.forEach(function(r) {
+    H += '<tr><td class="ctr">Year ' + r.year + '</td><td class="num">' + fmtN(r.opening) + '</td><td class="num">' + fmtN(r.dep) + '</td><td class="num">' + fmtN(r.closing) + '</td></tr>';
+  });
+  H += '</tbody></table>';
+
+  // SECTION 7: REPAYMENT SCHEDULE
+  H += '<div class="rpt-sec">7. Loan Repayment Schedule &ndash; ' + interestRate + '% p.a.</div>';
+  H += '<div class="rpt-note">Principal: ' + fmt(termloan + wcloan) + ' | EMI: ' + fmt(repay.emi) + '/month | Total Interest: ' + fmt(repay.totalInterest) + '</div>';
+  H += '<table class="rpt-table">';
+  H += '<thead><tr><th>Year</th><th class="num">Principal (₹)</th><th class="num">Interest (₹)</th><th class="num">Total Payment (₹)</th><th class="num">Closing Balance (₹)</th></tr></thead><tbody>';
+  repay.schedule.forEach(function(r) {
+    H += '<tr><td class="ctr">Year ' + r.year + '</td><td class="num">' + fmtN(r.principal) + '</td><td class="num">' + fmtN(r.interest) + '</td><td class="num">' + fmtN(r.total) + '</td><td class="num">' + fmtN(r.closing) + '</td></tr>';
+  });
+  H += '</tbody></table>';
+
+  // SECTION 8: PROJECTED P&L
+  var years = plRows.length;
+  H += '<div class="rpt-sec">8. Projected Profit &amp; Loss Statement (₹)</div>';
+  H += '<table class="rpt-table">';
+  H += '<thead><tr><th>Particulars</th>';
+  for (var y = 1; y <= years; y++) H += '<th class="num">Year ' + y + '</th>';
+  H += '</tr></thead><tbody>';
+
+  function plRow(label, key, bold) {
+    var cls = bold ? ' class="subtotal"' : '';
+    var tr = '<tr' + cls + '><td' + (bold ? ' class="bold"':'') + '>' + label + '</td>';
+    plRows.forEach(function(r) { tr += '<td class="num"' + (bold?' style="font-weight:700"':'') + '>' + fmtN(r[key]) + '</td>'; });
+    return tr + '</tr>';
+  }
+
+  H += plRow('(A) Net Sales / Revenue', 'sales', true);
+  H += plRow('(B) Cost of Goods / Raw Material', 'cogs');
+  H += plRow('(C) Gross Profit  [A–B]', 'gp', true);
+  H += '<tr><td colspan="' + (years+1) + '" style="background:#f5f7fc;font-size:10.5px;padding:3px 9px;color:#5a6480;font-style:italic">Operating Expenses:</td></tr>';
+  H += plRow('Wages &amp; Salaries', 'wages');
+  H += plRow('Power &amp; Fuel', 'power');
+  H += plRow('Repair &amp; Maintenance', 'repair');
+  H += plRow('Advertisement &amp; Marketing', 'advert');
+  H += plRow('Stationery &amp; Printing', 'stat');
+  H += plRow('Miscellaneous Expenses', 'misc');
+  H += plRow('Depreciation', 'dep');
+  H += plRow('Interest on Loan', 'int_');
+  H += plRow('(D) Total Expenses', 'totalEx', true);
+  H += plRow('(E) Net Profit Before Tax  [C–D]', 'netProfit', true);
+  if (taxRate) {
+    H += '<tr><td>Income Tax Provision (' + taxRate + '%)</td>';
+    plRows.forEach(function(r) { H += '<td class="num">' + fmtN(Math.max(0, r.netProfit * taxRate / 100)) + '</td>'; });
+    H += '</tr>';
+    H += '<tr class="grand-total"><td class="bold">Net Profit After Tax</td>';
+    plRows.forEach(function(r) { H += '<td class="num" style="font-weight:700">' + fmtN(Math.max(0, r.netProfit * (1 - taxRate/100))) + '</td>'; });
+    H += '</tr>';
+  }
+  H += '</tbody></table>';
+
+  // SECTION 9: KEY RATIOS
+  H += '<div class="rpt-sec">9. Key Financial Ratios &amp; Viability Indicators</div>';
+  H += '<table class="rpt-table">';
+  H += '<thead><tr><th>Indicator</th>';
+  for (var y = 1; y <= years; y++) H += '<th class="num">Year ' + y + '</th>';
+  H += '</tr></thead><tbody>';
+
+  function ratioRow(label, fn) {
+    var tr = '<tr><td>' + label + '</td>';
+    plRows.forEach(function(r, i) { tr += '<td class="num">' + fn(r, i) + '</td>'; });
+    return tr + '</tr>';
+  }
+
+  H += ratioRow('Gross Profit Margin (%)', function(r){ return r.sales ? (r.gp / r.sales * 100).toFixed(1) + '%' : '—'; });
+  H += ratioRow('Net Profit Margin (%)', function(r){ return r.sales ? (r.netProfit / r.sales * 100).toFixed(1) + '%' : '—'; });
+  H += ratioRow('Break-even Sales (₹)', function(r){
+    var fc = r.wages + r.power + r.repair + r.advert + r.stat + r.misc + r.dep + r.int_;
+    var vc = r.cogs;
+    var contrib = r.sales - vc;
+    var be = contrib && r.sales ? fc / (contrib / r.sales) : 0;
+    return fmtN(be);
+  });
+  H += ratioRow('DSCR', function(r, i){
+    var repayPrincipal = repay.schedule[i] ? repay.schedule[i].principal : 0;
+    var repayInt       = repay.schedule[i] ? repay.schedule[i].interest : 0;
+    var ebitda = r.netProfit + r.dep + r.int_;
+    var ds = repayPrincipal + repayInt;
+    return ds ? (ebitda / ds).toFixed(2) : '—';
+  });
+  H += '</tbody></table>';
+
+  // SECTION 10: EMPLOYMENT SUMMARY
+  H += '<div class="rpt-sec">10. Employment &amp; Social Impact</div>';
+  H += '<table class="rpt-table"><tbody>';
+  H += row2('No. of Persons Employed', emp, 'Annual Wages &amp; Salaries', fmt(wages));
+  H += row2('Category of Applicant', category, 'Gender', gender);
+  H += row2('Location Type', loctype, 'District', district + ', ' + state);
+  H += '</tbody></table>';
+
+  // SIGNATURE BLOCK — only 2 columns: Applicant + Firm
+  H += '<div class="sig-grid" style="grid-template-columns:1fr 1fr;">';
+  H += '<div class="sig-cell"><div style="height:42px"></div><div class="sig-line">' + applicantName + '</div><div class="sig-sub">Applicant / Proprietor</div></div>';
+  H += '<div class="sig-cell"><div style="height:42px"></div><div class="sig-line">Prepared by &ndash; ' + firmName + '</div><div class="sig-sub">Authorized Signatory</div></div>';
+  H += '</div>';
+
+  // FOOTER
+  H += '<div class="rpt-footer">CONFIDENTIAL &mdash; This report has been prepared for the purpose of availing financial assistance under ' + scheme + '. The projections are based on reasonable assumptions and past market data. &bull; Prepared on: ' + dateStr(repdate) + '</div>';
+
+  document.getElementById('report-box').innerHTML = H;
+  var area = document.getElementById('report-area');
+  area.style.display = 'block';
+  document.getElementById('printbtn').style.display = 'block';
+  area.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// Helper: 2-column row for info tables
+function row2(l1, v1, l2, v2) {
+  return '<tr><td style="width:22%;font-weight:700;background:#f5f7fc;font-family:Arial,sans-serif;font-size:11px">' + l1 + '</td><td style="width:28%">' + (v1||'N/A') + '</td>' +
+         '<td style="width:22%;font-weight:700;background:#f5f7fc;font-family:Arial,sans-serif;font-size:11px">' + l2 + '</td><td>' + (v2||'N/A') + '</td></tr>';
+}
+</script>
+</body>
+</html>
